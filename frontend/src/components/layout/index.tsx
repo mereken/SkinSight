@@ -9,7 +9,7 @@ export function MainLayout() {
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Outlet />
       </main>
-      <footer className="border-t border-gray-100 py-4 text-center text-xs text-gray-400">
+      <footer className="border-t border-primary-100/70 bg-white/50 py-4 text-center text-xs text-gray-500">
         SkinSight © 2026 · Not medical advice. Always consult a dermatologist.
       </footer>
     </div>
@@ -23,7 +23,7 @@ export function ProtectedRoute() {
 
 export function AuthLayout() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-100 via-[#f7faf7] to-white flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
           <h1 className="text-2xl font-bold text-primary-700">SkinSight</h1>

@@ -21,7 +21,10 @@ api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config
-    if (error.response?.status === 401 && !original._retry) {
+    const authEndpoint = original?.url?.split('?')[0]
+    const isCredentialRequest = ['/auth/login', '/auth/register', '/auth/refresh']
+      .includes(authEndpoint ?? '')
+    if (error.response?.status === 401 && original && !isCredentialRequest && !original._retry) {
       original._retry = true
 
       if (isRefreshing) {

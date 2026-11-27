@@ -12,6 +12,8 @@ public class ProductDto {
         private String brand;
         private String category;
         private String imageUrl;
+        private int ingredientCount;
+        private boolean verifiedInci;
     }
 
     @Data

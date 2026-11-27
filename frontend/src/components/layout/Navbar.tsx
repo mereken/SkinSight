@@ -1,11 +1,13 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Leaf, User, LogOut, Menu, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { Leaf, UserRound, LogOut, Menu, X, Heart } from 'lucide-react'
 import { useState } from 'react'
-import { useAuth } from '@/hooks/useAuth'
+import { useAuth, useFavorites } from '@/hooks/useAuth'
 import { clsx } from 'clsx'
+import { trackTelemetry } from '@/lib/telemetry'
 
 export function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, logout } = useAuth()
+  const { data: favorites = [] } = useFavorites(isAuthenticated())
   const [open, setOpen] = useState(false)
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
@@ -13,7 +15,7 @@ export function Navbar() {
       isActive ? 'text-primary-700' : 'text-gray-600 hover:text-primary-600')
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-primary-100/70 bg-white/95 shadow-sm backdrop-blur">
       <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2 font-bold text-primary-700">
           <Leaf className="w-5 h-5" /> SkinSight
@@ -23,7 +25,15 @@ export function Navbar() {
           <NavLink to="/products" className={linkCls}>Products</NavLink>
           {isAuthenticated() && (
             <>
-              <NavLink to="/dashboard" className={linkCls}>Dashboard</NavLink>
+              <NavLink to="/dashboard" className={linkCls} onClick={() => trackTelemetry('shelf_click')}>
+                <span className="inline-flex items-center gap-2">
+                  <Heart className="w-3.5 h-3.5" />
+                  My Routine Shelf
+                  <span className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-primary-100 px-1.5 text-[10px] font-semibold text-primary-700">
+                    {favorites.length}
+                  </span>
+                </span>
+              </NavLink>
               <NavLink to="/compatibility" className={linkCls}>Compatibility</NavLink>
             </>
           )}
@@ -32,11 +42,20 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-2">
           {isAuthenticated() ? (
             <>
-              <NavLink to="/profile" className={linkCls}>
-                <div className="flex items-center gap-1.5">
-                  <User className="w-4 h-4" />
-                  <span className="text-sm">{user?.email.split('@')[0]}</span>
-                </div>
+              <NavLink
+                to="/profile"
+                aria-label="Profile"
+                title="Profile"
+                className={({ isActive }) =>
+                  clsx(
+                    'inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors',
+                    isActive
+                      ? 'border-primary-200 bg-primary-50 text-primary-700'
+                      : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700'
+                  )
+                }
+              >
+                <UserRound className="h-5 w-5" />
               </NavLink>
               <button onClick={() => logout.mutate()}
                 className="btn-ghost text-sm flex items-center gap-1.5 text-gray-500">
@@ -61,7 +80,22 @@ export function Navbar() {
           <NavLink to="/products" className={linkCls} onClick={() => setOpen(false)}>Products</NavLink>
           {isAuthenticated() && (
             <>
-              <NavLink to="/dashboard" className={linkCls} onClick={() => setOpen(false)}>Dashboard</NavLink>
+              <NavLink
+                to="/dashboard"
+                className={linkCls}
+                onClick={() => {
+                  trackTelemetry('shelf_click')
+                  setOpen(false)
+                }}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Heart className="w-3.5 h-3.5" />
+                  My Routine Shelf
+                  <span className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-primary-100 px-1.5 text-[10px] font-semibold text-primary-700">
+                    {favorites.length}
+                  </span>
+                </span>
+              </NavLink>
               <NavLink to="/profile" className={linkCls} onClick={() => setOpen(false)}>Profile</NavLink>
               <NavLink to="/compatibility" className={linkCls} onClick={() => setOpen(false)}>Compatibility</NavLink>
             </>

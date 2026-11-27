@@ -12,7 +12,10 @@ public class CompatibilityResult {
 
     private List<Long> productIds;
     private List<String> productNames;
+    private int score;
     private boolean safe;
+    private boolean ingredientsAvailable;
+    private String safetyStatus;
     private List<Conflict> conflicts;
 
     @Data

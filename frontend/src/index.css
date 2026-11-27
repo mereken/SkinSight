@@ -4,7 +4,11 @@
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+    @apply bg-[#f7faf7] text-gray-900 font-sans antialiased;
+    background-image:
+      radial-gradient(ellipse at 5% 0%, rgba(196, 225, 206, 0.22), transparent 38%),
+      radial-gradient(ellipse at 95% 12%, rgba(225, 240, 229, 0.26), transparent 34%);
+    background-attachment: fixed;
   }
 }
 
@@ -16,19 +20,19 @@
     @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
   }
   .btn-outline {
-    @apply btn border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-primary-500;
+    @apply btn border border-primary-100 bg-white text-gray-700 hover:border-primary-200 hover:bg-primary-50 focus:ring-primary-500;
   }
   .btn-ghost {
-    @apply btn text-gray-600 hover:bg-gray-100 focus:ring-primary-500;
+    @apply btn text-gray-600 hover:bg-primary-50 hover:text-primary-700 focus:ring-primary-500;
   }
   .btn-danger {
     @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
   }
   .input {
-    @apply w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition;
+    @apply w-full rounded-lg border border-primary-100 bg-white/90 px-3 py-2 text-sm placeholder-gray-400 focus:border-primary-400 focus:outline-none focus:ring-1 focus:ring-primary-400 transition;
   }
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100;
+    @apply bg-white/95 rounded-2xl shadow-sm border border-primary-50;
   }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
