@@ -2,11 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { analysisApi, compatibilityApi, productsApi } from '@/api'
 
 // ── Products ──────────────────────────────────────────────────────────────────
-export function useProducts(params: { q?: string; category?: string; page?: number }) {
+export function useProducts(
+  params: { q?: string; category?: string; page?: number; size?: number },
+  enabled = true
+) {
   return useQuery({
     queryKey: ['products', params],
     queryFn: () => productsApi.search(params).then((r) => r.data.data),
     placeholderData: (prev) => prev,
+    enabled,
   })
 }
 

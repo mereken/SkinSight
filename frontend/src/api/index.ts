@@ -4,6 +4,7 @@ import type {
   AuthResponse, UserProfile,
   ProductSummary, ProductDetail,
   AnalysisResult, CompatibilityResult,
+  SaferSwapResult,
 } from '@/types'
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
@@ -49,4 +50,6 @@ export const analysisApi = {
 export const compatibilityApi = {
   check: (productIds: number[]) =>
     api.post<ApiResponse<CompatibilityResult>>('/compatibility/check', { productIds }),
+  swaps: (productIds: number[]) =>
+    api.post<ApiResponse<SaferSwapResult>>('/compatibility/swaps', { productIds }),
 }

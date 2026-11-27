@@ -102,6 +102,9 @@ public class ProductService {
         s.setBrand(p.getBrand());
         s.setCategory(p.getCategory());
         s.setImageUrl(p.getImageUrl());
+        int ingredientCount = p.getProductIngredients().size();
+        s.setIngredientCount(ingredientCount);
+        s.setVerifiedInci(ingredientCount >= 3);
         return s;
     }
 

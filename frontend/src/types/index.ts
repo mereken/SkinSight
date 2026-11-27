@@ -34,6 +34,8 @@ export interface ProductSummary {
   brand: string | null
   category: string | null
   imageUrl: string | null
+  ingredientCount?: number
+  verifiedInci?: boolean
 }
 
 export interface ProductDetail extends ProductSummary {
@@ -73,8 +75,27 @@ export interface Conflict {
 export interface CompatibilityResult {
   productIds: number[]
   productNames: string[]
+  score: number
   safe: boolean
+  ingredientsAvailable?: boolean
+  safetyStatus?: string
   conflicts: Conflict[]
+}
+
+export interface SaferSwapAlternative {
+  productId: number
+  name: string
+  brand: string | null
+  category: string | null
+  imageUrl: string | null
+  matchScore: number
+  badge: string
+}
+
+export interface SaferSwapResult {
+  originalProductId: number
+  originalProductName: string
+  alternatives: SaferSwapAlternative[]
 }
 
 // ── API wrapper ───────────────────────────────────────────────────────────────

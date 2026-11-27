@@ -41,16 +41,30 @@ export function useAuth() {
 }
 
 export function useProfile() {
+  const readCachedProfile = () => {
+    try {
+      const cached = localStorage.getItem('skinsight.profile')
+      return cached ? JSON.parse(cached) : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   return useQuery({
     queryKey: ['profile'],
-    queryFn: () => userApi.getMe().then((r) => r.data.data),
+    queryFn: () => userApi.getMe().then((r) => {
+      localStorage.setItem('skinsight.profile', JSON.stringify(r.data.data))
+      return r.data.data
+    }),
+    initialData: readCachedProfile,
     enabled: useAuthStore.getState().isAuthenticated(),
   })
 }
 
-export function useFavorites() {
+export function useFavorites(enabled = true) {
   return useQuery({
     queryKey: ['favorites'],
     queryFn: () => userApi.getFavorites().then((r) => r.data.data),
+    enabled,
   })
 }

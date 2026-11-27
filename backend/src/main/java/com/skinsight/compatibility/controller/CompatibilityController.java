@@ -23,6 +23,12 @@ public class CompatibilityController {
         return ResponseEntity.ok(ApiResponse.ok(compatibilityService.check(request.getProductIds())));
     }
 
+    @PostMapping("/swaps")
+    public ResponseEntity<ApiResponse<com.skinsight.compatibility.dto.SaferSwapResult>> swaps(
+            @RequestBody CheckRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(compatibilityService.findSaferSwaps(request.getProductIds())));
+    }
+
     @Data
     public static class CheckRequest {
         private List<Long> productIds;

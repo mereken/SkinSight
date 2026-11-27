@@ -1,13 +1,13 @@
-version: '3.8'
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16
+    platform: linux/amd64
     container_name: skinsight-db
     environment:
       POSTGRES_DB: skinsight
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 3959
+      POSTGRES_USER: skinsight
+      POSTGRES_PASSWORD: skinsight123
     ports:
       - "5432:5432"
     volumes:
@@ -20,6 +20,7 @@ services:
 
   backend:
     build: ./backend
+    platform: linux/amd64
     container_name: skinsight-backend
     ports:
       - "8081:8081"

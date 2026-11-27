@@ -2,8 +2,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link } from 'react-router-dom'
+import axios from 'axios'
 import { useAuth } from '@/hooks/useAuth'
 import { Button, Card, Input } from '@/components/ui'
+import type { ApiResponse } from '@/types'
 
 const schema = z.object({
   email: z.string().email('Invalid email'),
@@ -17,7 +19,16 @@ export function LoginPage() {
     resolver: zodResolver(schema),
   })
 
-  const onSubmit = (data: Form) => login.mutate(data)
+  const onSubmit = (data: Form) => login.mutate({
+    email: data.email.trim(),
+    password: data.password,
+  })
+
+  const loginError = login.error
+    ? axios.isAxiosError<ApiResponse<unknown>>(login.error)
+      ? login.error.response?.data?.message ?? 'Could not sign in. Please try again.'
+      : 'Could not sign in. Please try again.'
+    : null
 
   return (
     <Card>
@@ -28,9 +39,9 @@ export function LoginPage() {
         <Input label="Password" type="password" placeholder="••••••"
           error={errors.password?.message} {...register('password')} />
 
-        {login.error && (
-          <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
-            Invalid email or password
+        {loginError && (
+          <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">
+            {loginError}
           </p>
         )}
 

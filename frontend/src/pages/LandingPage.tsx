@@ -1,5 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '../store/authStore'
 import { Leaf, ShieldCheck, GitCompare, Sparkles, ChevronRight } from 'lucide-react'
+
+
+
+
 
 const features = [
   {
@@ -25,7 +30,13 @@ const stats = [
   { value: '4.29/5', label: 'demand score for compatibility checking' },
 ]
 
+
+
+
+
 export function LandingPage() {
+  const isAuthenticated = useAuthStore((state) => !!state.accessToken)
+
   return (
     <div className="flex flex-col gap-20 py-8">
       {/* Hero */}
@@ -41,13 +52,23 @@ export function LandingPage() {
           checks product compatibility, and explains everything in plain language.
         </p>
         <div className="flex gap-3 flex-wrap justify-center">
-          <Link to="/register" className="btn-primary px-6 py-2.5 text-base gap-1.5">
-            Get started free <ChevronRight className="w-4 h-4" />
-          </Link>
-          <Link to="/products" className="btn-outline px-6 py-2.5 text-base">
-            Browse products
-          </Link>
-        </div>
+  <Link
+    to={isAuthenticated ? '/products' : '/register'}
+    className="btn-primary px-6 py-2.5 text-base gap-1.5"
+  >
+    {isAuthenticated ? 'Analyze products' : 'Get started free'}
+    <ChevronRight className="w-4 h-4" />
+  </Link>
+
+  {!isAuthenticated && (
+    <Link
+      to="/products"
+      className="btn-outline px-6 py-2.5 text-base"
+    >
+      Browse products
+    </Link>
+  )}
+</div>
       </section>
 
       {/* Stats */}
@@ -77,15 +98,24 @@ export function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-primary-900 rounded-2xl p-10 text-center text-white flex flex-col items-center gap-4">
-        <h2 className="text-2xl font-bold">Ready to understand your skincare?</h2>
-        <p className="text-primary-200 text-sm max-w-md">
-          Create a free account, set your skin type, and start analyzing products immediately.
-        </p>
-        <Link to="/register" className="bg-white text-primary-700 font-semibold px-6 py-2.5 rounded-lg hover:bg-primary-50 transition">
-          Create free account
-        </Link>
-      </section>
+      {!isAuthenticated && (
+  <section className="bg-primary-900 rounded-2xl p-10 text-center text-white flex flex-col items-center gap-4">
+    <h2 className="text-2xl font-bold">
+      Ready to understand your skincare?
+    </h2>
+
+    <p className="text-primary-200 text-sm max-w-md">
+      Create a free account, set your skin type, and start analyzing products immediately.
+    </p>
+
+    <Link
+      to="/register"
+      className="bg-white text-primary-700 font-semibold px-6 py-2.5 rounded-lg hover:bg-primary-50 transition"
+    >
+      Create free account
+    </Link>
+  </section>
+)}
     </div>
   )
 }

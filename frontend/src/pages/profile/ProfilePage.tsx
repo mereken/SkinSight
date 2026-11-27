@@ -49,8 +49,9 @@ export function ProfilePage() {
 
   const save = async () => {
     setSaving(true)
-    await userApi.updateProfile({ skinType: skinType ?? undefined, skinConditions: conditions, allergens })
-    qc.invalidateQueries({ queryKey: ['profile'] })
+    const response = await userApi.updateProfile({ skinType: skinType ?? undefined, skinConditions: conditions, allergens })
+    localStorage.setItem('skinsight.profile', JSON.stringify(response.data.data))
+    qc.setQueryData(['profile'], response.data.data)
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)

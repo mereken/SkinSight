@@ -2,19 +2,21 @@
 
 Web-based information system for personalized cosmetic ingredient analysis.
 
-Most skincare apps tell you *what* an ingredient is. SkinSight tells you *why it matters for your specific skin* — and whether two products are safe to use together.
+Most skincare apps tell you *what* an ingredient is. SkinSight tells you *why it matters for your specific skin* — and checks whether product combinations contain known ingredient conflicts.
 
 ## What it does
 
 | Feature | Description |
 |---|---|
 | Ingredient analysis | Rule-based safety score (0–100) personalized to your skin type and allergens |
-| Compatibility checker | Detects conflicting ingredient pairs across 2–4 products (e.g. Retinol + Salicylic Acid) |
+| Compatibility checker | Search the product catalog, select 2–4 products, and check for known conflicting ingredient pairs (e.g. Retinol + Salicylic Acid); selected products show their photos |
 | Explainable output | Every flagged ingredient gets a plain-language explanation referencing your skin profile |
 | User profile | Stores skin type, conditions (acne-prone, rosacea, eczema, hyperpigmentation), and personal allergen list |
 | Favorites & history | Save products, track past analyses with scores and flagged ingredients |
+| Product photos | Looks up package photos by product name and brand in Open Beauty Facts, links to the source, and shows an explicit unavailable state when no close match is found |
+| Same-category alternatives | Suggests other products in the same category and lets users check for known interactions; category alone is not presented as evidence that an alternative is safer |
 
-No competitor (INCI Decoder, CosDNA, Yuka) combines all three: personalized analysis + explainable recommendations + compatibility checker in a single web tool.
+Analysis and compatibility results are limited by the ingredient and interaction data stored in SkinSight. A missing known interaction does not guarantee a product or combination is safe. Analysis is unavailable when a product has no catalog-listed ingredients, and analysis results disclose the number of catalog-listed ingredients assessed.
 
 ## Tech stack
 
@@ -55,19 +57,26 @@ Seeded conflict rules: Retinol + Salicylic Acid (HIGH), Retinol + Glycolic Acid 
 
 **Prerequisites:** Java 17+, Node.js 18+, Docker
 
+### Run with Docker Compose
+
+The Compose backend starts on port `8081` and waits for PostgreSQL to become healthy. Flyway applies migrations when the backend starts.
+
 ```bash
-# 1. Start PostgreSQL
-docker-compose up postgres -d
+# Start PostgreSQL and the backend
+docker compose up --build -d postgres backend
 
-# 2. Backend (runs on :8081, Flyway auto-migrates on startup)
-cd backend
-mvn spring-boot:run
+docker compose logs -f backend
+```
 
-# 3. Frontend (runs on :5173)
+In another terminal, start the frontend:
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
+
+Open `http://localhost:5173`. To run the backend outside Docker instead, start PostgreSQL with `docker compose up -d postgres`, then run `mvn spring-boot:run` from `backend`. The local Spring configuration uses the database connection in `backend/src/main/resources/application.yml`.
 
 ## Project structure
 
@@ -119,6 +128,9 @@ skinsight/
 ## Notes
 
 - First registered user gets `USER` role. To promote to admin: `UPDATE users SET role='ADMIN' WHERE email='your@email.com'`
-- Flyway seeds 30 ingredients with skin-type flags and 5 sample products on first startup
-- All analysis outputs carry non-medical disclaimers — SkinSight is a decision-support tool, not a medical instrument
+- The product catalog is seeded through Flyway migrations; listed ingredients and interaction rules are not guaranteed to be complete or current
+- Product-photo search uses the Open Beauty Facts API. Exact brand/name matches are preferred; photos can be absent, and users can confirm a displayed match locally on the current device
+- A compatibility result with no conflicts means no known conflict was found in SkinSight's data; it is not a safety guarantee
+- All analysis outputs carry non-medical disclaimers — SkinSight is a decision-support tool, not a medical instrument. Always verify the product's current ingredient label and consult a dermatologist when appropriate
+- Unauthenticated requests to protected API endpoints return `401 Unauthorized`; authenticated users who lack permission receive `403 Forbidden`
 - Passwords stored as BCrypt hashes; skin profile data is user-controlled and used only for personalization
