@@ -78,6 +78,48 @@ npm run dev
 
 Open `http://localhost:5173`. To run the backend outside Docker instead, start PostgreSQL with `docker compose up -d postgres`, then run `mvn spring-boot:run` from `backend`. The local Spring configuration uses the database connection in `backend/src/main/resources/application.yml`.
 
+## Deploy backend to Render and frontend to Vercel
+
+### 1. Deploy the Neon-connected backend
+
+1. Push the repository to GitHub.
+2. In Render, select **New > Blueprint** and connect the GitHub repository.
+3. Select [render.yaml](render.yaml). Render will create `skinsight-backend`.
+4. In the service environment settings, set:
+
+   - `SPRING_DATASOURCE_URL`: `jdbc:postgresql://<neon-host>/<database>?sslmode=require&channel_binding=require`
+   - `SPRING_DATASOURCE_USERNAME`: the Neon database owner
+   - `SPRING_DATASOURCE_PASSWORD`: a newly rotated Neon password
+   - `CORS_ALLOWED_ORIGINS`: `https://<your-vercel-project>.vercel.app`
+   - `JWT_SECRET`: a long random value
+
+5. Deploy the service. Wait until it reports `Live`, then test:
+
+   ```text
+   https://<your-render-service>.onrender.com/api/products?page=0&size=1
+   ```
+
+The response should contain product data with HTTP 200. Render supplies the `PORT` value automatically.
+
+### 2. Connect the Vercel frontend
+
+1. Open the frontend project in Vercel.
+2. Go to **Settings > Environment Variables**.
+3. Add `VITE_API_BASE_URL` for Production, Preview, and Development:
+
+   ```text
+   https://<your-render-service>.onrender.com/api
+   ```
+
+4. Redeploy the frontend from **Deployments**.
+5. Confirm the `CORS_ALLOWED_ORIGINS` value contains the exact Vercel domain, without a trailing slash.
+
+If using a custom Vercel domain, add both domains to `CORS_ALLOWED_ORIGINS` as a comma-separated list:
+
+```text
+https://skinsight.vercel.app,https://www.example.com
+```
+
 ## Project structure
 
 ```

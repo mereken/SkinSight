@@ -4,10 +4,10 @@
 
 @layer base {
   body {
-    @apply bg-[#f7faf7] text-gray-900 font-sans antialiased;
+    @apply bg-[#f7faff] text-gray-900 font-sans antialiased;
     background-image:
-      radial-gradient(ellipse at 5% 0%, rgba(196, 225, 206, 0.22), transparent 38%),
-      radial-gradient(ellipse at 95% 12%, rgba(225, 240, 229, 0.26), transparent 34%);
+      radial-gradient(ellipse at 5% 0%, rgba(191, 219, 254, 0.24), transparent 38%),
+      radial-gradient(ellipse at 95% 12%, rgba(219, 234, 254, 0.28), transparent 34%);
     background-attachment: fixed;
   }
 }

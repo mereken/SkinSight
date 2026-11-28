@@ -144,7 +144,7 @@ export function ProductDetailPage() {
 
       <div className="card overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-[280px_1fr]">
-          <div className="bg-gradient-to-br from-primary-50 to-emerald-50">
+          <div className="bg-gradient-to-br from-primary-50 to-blue-50">
             <ProductPhoto product={product} className="h-full w-full object-cover" allowVerification />
           </div>
 

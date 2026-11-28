@@ -138,7 +138,7 @@ export function ProductsPage() {
                   to={`/products/${product.id}`}
                   className="card overflow-hidden hover:shadow-md hover:border-primary-100 transition-all group"
                 >
-                  <div className="h-32 bg-gradient-to-br from-primary-50 to-emerald-50">
+                  <div className="h-32 bg-gradient-to-br from-primary-50 to-blue-50">
                     <ProductPhoto product={product} className="h-full w-full object-cover" />
                   </div>
                   <div className="p-4 flex flex-col gap-2">

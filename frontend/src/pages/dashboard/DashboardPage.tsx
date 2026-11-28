@@ -204,7 +204,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-2xl bg-gradient-to-r from-primary-50 to-emerald-50 p-5 border border-primary-100">
+      <div className="rounded-2xl bg-gradient-to-r from-primary-50 to-blue-50 p-5 border border-primary-100">
         <h1 className="text-2xl font-bold text-gray-900">My Routine Shelf</h1>
         <p className="text-sm text-gray-600 mt-1">
           {profile?.skinType

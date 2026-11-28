@@ -2,7 +2,7 @@ import axios from 'axios'
 import { useAuthStore } from '@/store/authStore'
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -40,7 +40,10 @@ api.interceptors.response.use(
       const refreshToken = useAuthStore.getState().refreshToken
 
       try {
-        const { data } = await axios.post('/api/auth/refresh', { refreshToken })
+        const { data } = await axios.post(
+          `${api.defaults.baseURL}/auth/refresh`,
+          { refreshToken }
+        )
         const newToken = data.data.accessToken
         useAuthStore.getState().setTokens(newToken, data.data.refreshToken)
         queue.forEach((cb) => cb(newToken))

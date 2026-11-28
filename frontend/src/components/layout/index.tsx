@@ -23,7 +23,7 @@ export function ProtectedRoute() {
 
 export function AuthLayout() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-100 via-[#f7faf7] to-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-100 via-[#f7faff] to-white flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
           <h1 className="text-2xl font-bold text-primary-700">SkinSight</h1>
