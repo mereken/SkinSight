@@ -2,6 +2,7 @@ services:
   - type: web
     name: skinsight-backend
     runtime: docker
+    plan: free
     rootDir: .
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
