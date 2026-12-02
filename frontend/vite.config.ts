@@ -2,9 +2,11 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+const base = process.env.GITHUB_ACTIONS === 'true' ? '/SkinSight/' : '/'
+
 export default defineConfig({
   plugins: [react()],
-        base: '/SkinSight/',
+  base,
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },
   },
