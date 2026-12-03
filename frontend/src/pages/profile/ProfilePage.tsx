@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { User, Save, X, Plus } from 'lucide-react'
+import { User, Save, X, Plus, Pencil, Check } from 'lucide-react'
 import { useProfile } from '@/hooks/useAuth'
 import { userApi } from '@/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -42,6 +42,9 @@ export function ProfilePage() {
   const [newAllergen, setNewAllergen] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [editingAbout, setEditingAbout] = useState(false)
+  const [aboutSaving, setAboutSaving] = useState(false)
+  const [aboutError, setAboutError] = useState<string | null>(null)
 
   useEffect(() => {
     if (profile) {
@@ -89,6 +92,31 @@ const typedHint = newAllergen.trim()
     setTimeout(() => setSaved(false), 2000)
   }
 
+  const saveAbout = async () => {
+    setAboutSaving(true)
+    setAboutError(null)
+    try {
+      const response = await userApi.updateProfile({
+        gender: gender ?? undefined,
+        ageRange: ageRange ?? undefined,
+      })
+      localStorage.setItem('skinsight.profile', JSON.stringify(response.data.data))
+      qc.setQueryData(['profile'], response.data.data)
+      setEditingAbout(false)
+    } catch {
+      setAboutError('Could not save these details. Please try again.')
+    } finally {
+      setAboutSaving(false)
+    }
+  }
+
+  const cancelAboutEdit = () => {
+    setGender(profile?.gender ?? null)
+    setAgeRange(profile?.ageRange ?? null)
+    setAboutError(null)
+    setEditingAbout(false)
+  }
+
   if (isLoading) return <div className="flex justify-center py-20"><Spinner className="w-8 h-8" /></div>
 
   return (
@@ -104,52 +132,87 @@ const typedHint = newAllergen.trim()
       </div>
 
       <Card>
-        <h2 className="font-semibold text-gray-900 mb-1">About you</h2>
-        <p className="text-sm text-gray-500 mb-5">These optional details are saved with your profile.</p>
-        <div className="space-y-5">
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-gray-700">Gender</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {GENDERS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={gender === option}
-                  onClick={() => setGender(option)}
-                  className={clsx(
-                    'rounded-lg border px-3 py-2 text-sm transition-colors',
-                    gender === option
-                      ? 'border-primary-600 bg-primary-600 text-white'
-                      : 'border-gray-200 text-gray-600 hover:border-primary-300'
-                  )}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-gray-700">Age range</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {AGE_RANGES.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={ageRange === option}
-                  onClick={() => setAgeRange(option)}
-                  className={clsx(
-                    'rounded-lg border px-2 py-2 text-sm transition-colors',
-                    ageRange === option
-                      ? 'border-primary-600 bg-primary-600 text-white'
-                      : 'border-gray-200 text-gray-600 hover:border-primary-300'
-                  )}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-gray-900">About you</h2>
+            <p className="mt-1 text-sm text-gray-500">Optional details from your sign-up.</p>
+          </div>
+          {!editingAbout && (
+            <button
+              type="button"
+              aria-label="Edit age and gender"
+              title="Edit"
+              onClick={() => setEditingAbout(true)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
         </div>
+        {editingAbout ? (
+          <div className="space-y-5">
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-gray-700">Gender</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {GENDERS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={gender === option}
+                    onClick={() => setGender(option)}
+                    className={clsx(
+                      'rounded-lg border px-3 py-2 text-sm transition-colors',
+                      gender === option
+                        ? 'border-primary-600 bg-primary-600 text-white'
+                        : 'border-gray-200 text-gray-600 hover:border-primary-300'
+                    )}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-gray-700">Age range</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {AGE_RANGES.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={ageRange === option}
+                    onClick={() => setAgeRange(option)}
+                    className={clsx(
+                      'rounded-lg border px-2 py-2 text-sm transition-colors',
+                      ageRange === option
+                        ? 'border-primary-600 bg-primary-600 text-white'
+                        : 'border-gray-200 text-gray-600 hover:border-primary-300'
+                    )}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            {aboutError && <p role="alert" className="text-sm text-red-700">{aboutError}</p>}
+            <div className="flex gap-2">
+              <Button onClick={saveAbout} loading={aboutSaving} className="gap-2">
+                <Check className="h-4 w-4" /> Save
+              </Button>
+              <Button variant="outline" onClick={cancelAboutEdit} disabled={aboutSaving}>Cancel</Button>
+            </div>
+          </div>
+        ) : (
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">Gender</dt>
+              <dd className="mt-1 text-sm font-medium text-gray-800">{profile?.gender || 'Not provided'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">Age range</dt>
+              <dd className="mt-1 text-sm font-medium text-gray-800">{profile?.ageRange || 'Not provided'}</dd>
+            </div>
+          </dl>
+        )}
       </Card>
 
       {/* Skin type */}

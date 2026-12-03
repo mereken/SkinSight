@@ -32,6 +32,7 @@ export function useAuth() {
     mutationFn: () => authApi.logout(),
     onSettled: () => {
       storeLogout()
+      localStorage.removeItem('skinsight.profile')
       qc.clear()
       navigate('/login')
     },

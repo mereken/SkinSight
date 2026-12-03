@@ -98,6 +98,18 @@ export function Navbar() {
               </NavLink>
               <NavLink to="/profile" className={linkCls} onClick={() => setOpen(false)}>Profile</NavLink>
               <NavLink to="/compatibility" className={linkCls} onClick={() => setOpen(false)}>Compatibility</NavLink>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  logout.mutate()
+                }}
+                disabled={logout.isPending}
+                className="btn-ghost flex items-center gap-2 self-start text-sm text-gray-600"
+              >
+                <LogOut className="h-4 w-4" />
+                {logout.isPending ? 'Logging out…' : 'Logout'}
+              </button>
             </>
           )}
           {!isAuthenticated() && (
