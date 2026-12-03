@@ -16,6 +16,8 @@ const SKIN_TYPES: { value: SkinType; label: string; desc: string; color: string 
 ]
 
 const CONDITIONS = ['acne-prone', 'rosacea', 'eczema', 'hyperpigmentation', 'dehydrated', 'aging']
+const GENDERS = ['Woman', 'Man', 'Non-binary', 'Another identity', 'Prefer not to say']
+const AGE_RANGES = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55 or older', 'Prefer not to say']
 
 const COMMON_ALLERGENS: { name: string; hint: string }[] = [
   { name: 'FRAGRANCE',             hint: 'Added scent (also listed as "Parfum"). One of the most common causes of contact allergy.' },
@@ -33,6 +35,8 @@ export function ProfilePage() {
   const { data: profile, isLoading } = useProfile()
 
   const [skinType, setSkinType] = useState<SkinType | null>(null)
+  const [gender, setGender] = useState<string | null>(null)
+  const [ageRange, setAgeRange] = useState<string | null>(null)
   const [conditions, setConditions] = useState<string[]>([])
   const [allergens, setAllergens] = useState<string[]>([])
   const [newAllergen, setNewAllergen] = useState('')
@@ -42,6 +46,8 @@ export function ProfilePage() {
   useEffect(() => {
     if (profile) {
       setSkinType(profile.skinType)
+      setGender(profile.gender ?? null)
+      setAgeRange(profile.ageRange ?? null)
       setConditions(profile.skinConditions ?? [])
       setAllergens(profile.allergens ?? [])
     }
@@ -69,7 +75,13 @@ const typedHint = newAllergen.trim()
 
   const save = async () => {
     setSaving(true)
-    const response = await userApi.updateProfile({ skinType: skinType ?? undefined, skinConditions: conditions, allergens })
+    const response = await userApi.updateProfile({
+      skinType: skinType ?? undefined,
+      gender: gender ?? undefined,
+      ageRange: ageRange ?? undefined,
+      skinConditions: conditions,
+      allergens,
+    })
     localStorage.setItem('skinsight.profile', JSON.stringify(response.data.data))
     qc.setQueryData(['profile'], response.data.data)
     setSaving(false)
@@ -90,6 +102,55 @@ const typedHint = newAllergen.trim()
           <p className="text-sm text-gray-500">{profile?.email}</p>
         </div>
       </div>
+
+      <Card>
+        <h2 className="font-semibold text-gray-900 mb-1">About you</h2>
+        <p className="text-sm text-gray-500 mb-5">These optional details are saved with your profile.</p>
+        <div className="space-y-5">
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-gray-700">Gender</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {GENDERS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={gender === option}
+                  onClick={() => setGender(option)}
+                  className={clsx(
+                    'rounded-lg border px-3 py-2 text-sm transition-colors',
+                    gender === option
+                      ? 'border-primary-600 bg-primary-600 text-white'
+                      : 'border-gray-200 text-gray-600 hover:border-primary-300'
+                  )}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-gray-700">Age range</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {AGE_RANGES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={ageRange === option}
+                  onClick={() => setAgeRange(option)}
+                  className={clsx(
+                    'rounded-lg border px-2 py-2 text-sm transition-colors',
+                    ageRange === option
+                      ? 'border-primary-600 bg-primary-600 text-white'
+                      : 'border-gray-200 text-gray-600 hover:border-primary-300'
+                  )}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      </Card>
 
       {/* Skin type */}
       <Card>
@@ -115,7 +176,7 @@ const typedHint = newAllergen.trim()
       {/* Skin conditions */}
       <Card>
         <h2 className="font-semibold text-gray-900 mb-4">Skin conditions</h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {CONDITIONS.map((c) => (
             <button
               key={c}
@@ -175,7 +236,7 @@ const typedHint = newAllergen.trim()
   )}
 
   <p className="text-xs font-medium text-gray-700 mt-4 mb-2">Common triggers (click to add)</p>
-  <div className="flex flex-wrap gap-2">
+  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
     {COMMON_ALLERGENS.filter((a) => !allergens.includes(a.name)).map((a) => (
       <button
         key={a.name}
