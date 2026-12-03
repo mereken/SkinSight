@@ -18,6 +18,14 @@ Most skincare apps tell you *what* an ingredient is. SkinSight tells you *why it
 
 Analysis and compatibility results are limited by the ingredient and interaction data stored in SkinSight. A missing known interaction does not guarantee a product or combination is safe. Analysis is unavailable when a product has no catalog-listed ingredients, and analysis results disclose the number of catalog-listed ingredients assessed.
 
+## Catalog chat
+
+Set `GEMINI_API_KEY` in the project-root `.env` for Docker Compose, or in the backend
+environment on Render. Start locally with `docker compose up -d --build backend`.
+After signing in, open **Skin chat**. The backend sends the question and retrieved
+catalog evidence to Gemini and returns the answer with links to products. If the key
+is missing or generation is unavailable, the chat displays catalog results directly.
+Use `GEMINI_MODEL` to override the default `gemini-3.1-flash-lite`.
 ## Tech stack
 
 | Layer | Technology | Why |

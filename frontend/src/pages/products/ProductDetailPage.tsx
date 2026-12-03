@@ -1,6 +1,6 @@
-﻿import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, GitCompare, Heart, Package, Sparkles, FlaskConical } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, ChevronDown, GitCompare, Heart, Sparkles, FlaskConical } from 'lucide-react'
 import { useProduct, useAnalysis, useProducts } from '@/hooks/useProducts'
 import { useFavorites } from '@/hooks/useAuth'
 import { userApi } from '@/api'
@@ -50,8 +50,16 @@ function buildAlternatives(product: ProductSummary | undefined, products: Produc
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const productId = Number(id)
+  return <ProductDetail key={id} productId={Number(id)} />
+}
+
+const PREVIEW_COUNT = 5
+
+function ProductDetail({ productId }: { productId: number }) {
+  useEffect(() => { window.scrollTo(0, 0) }, [productId])
+  const [expanded, setExpanded] = useState(false)
   const navigate = useNavigate()
+  const { state } = useLocation()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated())
   const qc = useQueryClient()
 
@@ -135,17 +143,17 @@ export function ProductDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 max-w-5xl">
-      <button
-        onClick={() => navigate(-1)}
+      <Link
+        to={{ pathname: '/products', search: state?.catalogSearch ?? '' }}
         className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary-600 transition-colors w-fit"
       >
         <ArrowLeft className="w-4 h-4" /> Back to products
-      </button>
+      </Link>
 
       <div className="card overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-[280px_1fr]">
-          <div className="bg-gradient-to-br from-primary-50 to-blue-50">
-            <ProductPhoto product={product} className="h-full w-full object-cover" allowVerification />
+          <div className="grid content-center bg-gradient-to-br from-primary-50 to-canvas py-3">
+            <ProductPhoto product={product} className="product-photo-frame" allowVerification />
           </div>
 
           <div className="p-6 flex flex-col gap-4">
@@ -175,71 +183,48 @@ export function ProductDetailPage() {
               <p className="text-sm text-gray-600 leading-relaxed">{product.description}</p>
             )}
 
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-              <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700">
-                <span className="w-2 h-2 rounded-full bg-amber-500" /> Check for interaction risk
+            {isAuthenticated ? (
+              <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+                <Button
+                  type="button"
+                  onClick={handleAnalyze}
+                  loading={analyze.isPending}
+                  disabled={!product.ingredients.length}
+                  className="gap-2"
+                >
+                  <FlaskConical className="w-4 h-4" /> Analyze for my skin
+                </Button>
+                {!product.ingredients.length && (
+                  <p className="mt-2 text-xs text-amber-700">Analysis is unavailable because this product has no catalog-listed ingredients.</p>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAddToCompatibility}
+                  loading={isAddingToCompatibility}
+                  className="gap-2"
+                >
+                  <GitCompare className="w-4 h-4" /> Add to compatibility
+                </Button>
+                <p className="w-full text-xs text-gray-500">Based on your skin type and conditions from your profile.</p>
+                {analysisError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not analyze this product: {analysisError}
+                  </p>
+                )}
+                {compatibilityError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not add this product to compatibility: {compatibilityError}
+                  </p>
+                )}
               </div>
-              <div className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Safety review available
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="card p-6 flex flex-col gap-4">
-        <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-          <FlaskConical className="w-4 h-4 text-primary-500" />
-          Ingredients ({product.ingredients.length})
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {product.ingredients.map((ing) => (
-            <span key={ing.id} title={ing.inciName} className="text-xs bg-gray-50 border border-gray-200 text-gray-700 px-2.5 py-1 rounded-full">
-              {ing.commonName ?? ing.inciName}
-            </span>
-          ))}
-        </div>
-
-        {isAuthenticated ? (
-          <div className="pt-2 border-t border-gray-100">
-            <Button
-              type="button"
-              onClick={handleAnalyze}
-              loading={analyze.isPending}
-              disabled={!product.ingredients.length}
-              className="gap-2"
-            >
-              <FlaskConical className="w-4 h-4" /> Analyze for my skin
-            </Button>
-            {!product.ingredients.length && (
-              <p className="mt-2 text-xs text-amber-700">Analysis is unavailable because this product has no catalog-listed ingredients.</p>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleAddToCompatibility}
-              loading={isAddingToCompatibility}
-              className="mt-2 gap-2"
-            >
-              <GitCompare className="w-4 h-4" /> Add to compatibility
-            </Button>
-            <p className="text-xs text-gray-400 mt-2">Based on your skin type and conditions from your profile.</p>
-            {analysisError && (
-              <p role="alert" className="mt-2 text-sm text-red-700">
-                Could not analyze this product: {analysisError}
-              </p>
-            )}
-            {compatibilityError && (
-              <p role="alert" className="mt-2 text-sm text-red-700">
-                Could not add this product to compatibility: {compatibilityError}
+            ) : (
+              <p className="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3">
+                <Link to="/login" className="text-primary-600 font-medium hover:underline">Sign in</Link> to analyze this product for your skin type.
               </p>
             )}
           </div>
-        ) : (
-          <p className="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3">
-            <Link to="/login" className="text-primary-600 font-medium hover:underline">Sign in</Link> to analyze this product for your skin type.
-          </p>
-        )}
+        </div>
       </div>
 
       {analysisResult && (
@@ -248,6 +233,39 @@ export function ProductDetailPage() {
           <AnalysisPanel result={analysisResult} ingredientCount={product.ingredients.length} />
         </div>
       )}
+
+      <div className="card p-6 flex flex-col gap-4">
+        <h2 className="font-semibold text-gray-900 flex items-center gap-2">
+          <FlaskConical className="w-4 h-4 text-primary-500" />
+          Ingredients ({product.ingredients.length})
+        </h2>
+        {product.verifiedInci && product.inciSourceUrl && (
+          <div className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+            Full ingredient list published by the brand, in label order. Formulas can vary by market or change over time; compare with your package.
+            {' '}<a href={product.inciSourceUrl} target="_blank" rel="noreferrer" className="font-semibold underline">Official product page</a>
+          </div>
+        )}
+        <ol id="product-ingredients" className="flex flex-col divide-y divide-gray-100">
+          {(expanded ? product.ingredients : product.ingredients.slice(0, PREVIEW_COUNT)).map((ing) => (
+            <li key={ing.id} className="flex items-baseline gap-3 py-2 text-sm">
+              <span className="w-7 shrink-0 text-right text-xs tabular-nums text-gray-400">{ing.position}</span>
+              <span className="font-medium text-gray-800">{ing.inciName}</span>
+              {ing.commonName && ing.commonName.toLowerCase() !== ing.inciName.toLowerCase() && (
+                <span className="text-xs text-gray-500">{ing.commonName}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+        {product.ingredients.length > PREVIEW_COUNT && (
+          <button type="button" aria-controls="product-ingredients" aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+            className="btn-outline self-start">
+            {expanded ? 'Show fewer ingredients' : `Show all ${product.ingredients.length} ingredients`}
+            <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+
+      </div>
 
       {alternatives.length > 0 && (
         <div className="card p-6 flex flex-col gap-4">
@@ -264,14 +282,19 @@ export function ProductDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {alternatives.map((item) => (
               <div key={item.id} className="rounded-xl border border-gray-200 bg-white p-3 flex flex-col gap-3">
-                <ProductPhoto product={item} className="h-28 w-full rounded-lg object-cover" />
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-semibold text-gray-900">{item.name}</p>
-                  {item.brand && <p className="text-xs text-gray-500">{item.brand}</p>}
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="rounded-full bg-gray-100 text-gray-700 px-2 py-1 font-medium">Same category</span>
-                  <span className="text-gray-400">{item.category}</span>
+                <div className="group relative flex flex-col gap-3">
+                  <ProductPhoto product={item} className="h-28 w-full rounded-lg [&_a]:z-10" />
+                  <div className="flex flex-col gap-1">
+                    <Link to={`/products/${item.id}`} state={{ catalogSearch: state?.catalogSearch }}
+                      className="text-sm font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-lg group-hover:text-primary-700 focus-visible:after:ring-2 focus-visible:after:ring-primary-500">
+                      {item.name}
+                    </Link>
+                    {item.brand && <p className="text-xs text-gray-500">{item.brand}</p>}
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="rounded-full bg-gray-100 px-2 py-1 font-medium text-gray-700">Same category</span>
+                    <span className="text-gray-400">{item.category}</span>
+                  </div>
                 </div>
                 <Button
                   type="button"

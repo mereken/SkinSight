@@ -43,6 +43,7 @@ export interface ProductSummary {
 
 export interface ProductDetail extends ProductSummary {
   description: string | null
+  inciSourceUrl: string | null
   ingredients: IngredientSummary[]
 }
 

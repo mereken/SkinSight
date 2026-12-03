@@ -76,13 +76,13 @@ function RoutineProduct({
         event.dataTransfer.setData('text/plain', String(product.id))
         event.dataTransfer.effectAllowed = 'move'
       }}
-      className="flex items-center gap-2 rounded-lg border border-gray-100 bg-white p-3"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white p-3"
     >
       <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-gray-300" aria-hidden="true" />
-      <Link to={`/products/${product.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <ProductPhoto product={product} className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+      <Link to={`/products/${product.id}`} className="flex min-w-0 basis-[calc(100%-2rem)] items-center gap-3 sm:flex-1">
+        <ProductPhoto product={product} className="h-16 w-16 shrink-0 rounded-xl bg-white p-1" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-gray-900">{product.name}</p>
+          <p className="break-words text-sm font-semibold text-gray-900">{product.name}</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             {product.brand && <span className="truncate text-xs text-gray-400">{product.brand}</span>}
             {product.category && (
@@ -204,18 +204,21 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-2xl bg-gradient-to-r from-primary-50 to-blue-50 p-5 border border-primary-100">
-        <h1 className="text-2xl font-bold text-gray-900">My Routine Shelf</h1>
-        <p className="text-sm text-gray-600 mt-1">
+      <div className="personal-cover">
+        <div>
+        <h1 className="personal-title">My <em>routine.</em></h1>
+        <p className="mt-3 text-sm text-slate-300">
           {profile?.skinType
             ? `Skin type: ${profile.skinType.toLowerCase()} · ${favorites?.length ?? 0} active products in your routine.`
             : 'Set your skin type and build a safe daily routine.'}
         </p>
         {!profile?.skinType && (
-          <Link to="/profile" className="text-sm text-primary-600 font-medium hover:underline mt-2 inline-block">
+          <Link to="/profile" className="mt-2 inline-block text-sm font-medium text-primary-200 underline">
             Set skin type →
           </Link>
         )}
+        </div>
+        <Heart aria-hidden="true" className="h-12 w-12 shrink-0 rounded-2xl bg-white/10 p-3 text-primary-200 sm:h-16 sm:w-16 sm:p-4" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -237,43 +240,11 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-primary-500" /> Recent analyses
-            </h2>
-            <Link to="/history" className="text-xs text-primary-600 hover:underline">See all</Link>
-          </div>
-          {histLoading ? (
-            <div className="flex justify-center py-6"><Spinner className="w-5 h-5" /></div>
-          ) : recentHistory.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-6">No analyses yet. Try analyzing a product!</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {recentHistory.map((r) => (
-                <Link
-                  key={r.productId}
-                  to={`/products/${r.productId}`}
-                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <ScoreCircle score={r.safetyScore} label={r.scoreLabel} />
-                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-900 truncate">{r.productName}</p>
-                    {r.topRisks.length > 0 && (
-                      <p className="text-xs text-red-500 truncate">⚠ {r.topRisks.join(', ')}</p>
-                    )}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Heart className="w-4 h-4 text-primary-500" /> My Routine Shelf
+            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-primary-900">
+              <Heart className="w-4 h-4 text-primary-500" /> Product shelf
             </h2>
           </div>
           {favLoading ? (
@@ -318,11 +289,11 @@ export function DashboardPage() {
                       onDragOver={(event) => event.preventDefault()}
                       onDrop={(event) => handleDrop(event, routine)}
                       aria-label={`${routine} routine drop zone`}
-                      className="flex flex-col gap-2 rounded-xl border border-primary-100 bg-primary-50/50 p-3"
+                      className={`flex flex-col gap-3 rounded-2xl border border-white/80 p-3 sm:p-4 ${routine === 'Morning' ? 'bg-[#e6ecff]' : routine === 'Night' ? 'bg-[#efe8fc]' : 'bg-[#ffebe2]'}`}
                     >
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-semibold text-gray-800">{routine}</h3>
-                        <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-serif text-2xl italic text-primary-900">{routine}</h3>
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs text-gray-400">{products.length} products</span>
                           {products.length > 0 && (
                             <button
@@ -367,6 +338,37 @@ export function DashboardPage() {
                   )
                 })}
               </div>
+            </div>
+          )}
+        </Card>
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-primary-900">
+              <Clock className="w-4 h-4 text-primary-500" /> Recent analyses
+            </h2>
+            <Link to="/history" className="text-xs text-primary-600 hover:underline">See all</Link>
+          </div>
+          {histLoading ? (
+            <div className="flex justify-center py-6"><Spinner className="w-5 h-5" /></div>
+          ) : recentHistory.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-6">No analyses yet. Try analyzing a product!</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {recentHistory.map((r) => (
+                <Link
+                  key={r.productId}
+                  to={`/products/${r.productId}`}
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <ScoreCircle score={r.safetyScore} label={r.scoreLabel} />
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-900 truncate">{r.productName}</p>
+                    {r.topRisks.length > 0 && (
+                      <p className="text-xs text-red-500 truncate">⚠ {r.topRisks.join(', ')}</p>
+                    )}
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
         </Card>

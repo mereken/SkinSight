@@ -24,6 +24,8 @@ public class ProductDto {
         private String category;
         private String description;
         private String imageUrl;
+        private boolean verifiedInci;
+        private String inciSourceUrl;
         private List<IngredientItem> ingredients;
 
         @Data

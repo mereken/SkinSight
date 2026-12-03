@@ -10,6 +10,7 @@ import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { CompatibilityPage } from '@/pages/compatibility/CompatibilityPage'
 import { HistoryPage } from '@/pages/dashboard/HistoryPage'
 import { OnboardingPage } from '@/pages/auth/OnboardingPage'
+import { ChatPage } from '@/pages/ChatPage'
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/chat" element={<ChatPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/compatibility" element={<CompatibilityPage />} />

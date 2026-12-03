@@ -1,117 +1,78 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuthStore } from '../store/authStore'
-import { Leaf, ShieldCheck, GitCompare, ChevronRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, GitCompare, ShieldCheck } from 'lucide-react'
+import { useAuthStore } from '@/store/authStore'
 
-
-
-
-
-const features = [
-  {
-    icon: <ShieldCheck className="w-6 h-6 text-primary-600" />,
-    title: 'Ingredient Analysis',
-    desc: 'Every ingredient evaluated against your skin type. Get a safety score and plain-English explanation for each flag.',
-  },
-  {
-    icon: <GitCompare className="w-6 h-6 text-primary-600" />,
-    title: 'Compatibility Checker',
-    desc: 'Select two or more products and instantly see if their ingredients conflict — before you damage your skin.',
-  },
-
+const shelf = [
+  { step: 'Cleanse', brand: 'Round Lab', name: '1025 Dokdo Cleanser', image: 'l2aqt741j94cun6on37kxqmo3jgx', color: '#dbe4ff' },
+  { step: 'Treat', brand: 'The Ordinary', name: 'Niacinamide 10% + Zinc 1%', image: '5gm3hywheth2ingvv76zo67i169t', color: '#efe2ff' },
+  { step: 'Moisturize', brand: 'Anua', name: 'PDRN Hyaluronic Acid 100 Moisturizing Cream', image: 'ouw6w8aafublyngksxbj5x3yvnye', color: '#ffded1' },
 ]
-
-const stats = [
-  { value: '76%', label: 'of users find ingredient lists hard to read' },
-  { value: '30+', label: 'ingredients in our database' },
-  { value: '4.29/5', label: 'demand score for compatibility checking' },
-]
-
-
-
-
 
 export function LandingPage() {
   const isAuthenticated = useAuthStore((state) => !!state.accessToken)
+  const [selected, setSelected] = useState(0)
+  const item = shelf[selected]
+  const productLink = '/products?q=' + encodeURIComponent(item.name)
 
   return (
-    <div className="flex flex-col gap-20 py-8">
-      {/* Hero */}
-      <section className="text-center flex flex-col items-center gap-6">
-        <div className="inline-flex items-center gap-2 bg-primary-50 text-primary-700 text-sm font-medium px-4 py-1.5 rounded-full">
-          <Leaf className="w-4 h-4" /> Know what's on your skin
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 max-w-2xl leading-tight">
-          Decode your skincare <span className="text-primary-600">ingredients</span> in seconds
-        </h1>
-        <p className="text-gray-500 max-w-lg text-lg">
-          SkinSight analyzes cosmetic ingredient lists, flags risks for your skin type,
-          checks product compatibility, and explains everything in plain language.
-        </p>
-        <div className="flex gap-3 flex-wrap justify-center">
-  <Link
-    to={isAuthenticated ? '/products' : '/register'}
-    className="btn-primary px-6 py-2.5 text-base gap-1.5"
-  >
-    {isAuthenticated ? 'Analyze products' : 'Get started free'}
-    <ChevronRight className="w-4 h-4" />
-  </Link>
-
-  {!isAuthenticated && (
-    <Link
-      to="/products"
-      className="btn-outline px-6 py-2.5 text-base"
-    >
-      Browse products
-    </Link>
-  )}
-</div>
-      </section>
-
-      {/* Stats */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {stats.map((s) => (
-          <div key={s.value} className="card p-6 text-center">
-            <p className="text-3xl font-bold text-primary-600">{s.value}</p>
-            <p className="text-sm text-gray-500 mt-1">{s.label}</p>
+    <div className="space-y-5 pb-8">
+      <section className="grid overflow-hidden rounded-[1.75rem] bg-[#191d32] lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:px-12">
+          <h1 className="max-w-lg text-5xl font-semibold leading-[0.96] tracking-[-0.05em] text-white sm:text-7xl">
+            A closer look at your <span className="font-serif font-normal italic text-[#b9c7ff]">skincare.</span>
+          </h1>
+          <p className="mt-6 max-w-md leading-7 text-slate-300">
+            Explore the ingredients in your daily routine and check products against your skin profile.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link to="/products" className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 font-semibold text-primary-900 hover:bg-primary-100">
+              Browse products <ArrowRight size={17} />
+            </Link>
+            <Link to={isAuthenticated ? '/dashboard' : '/register'} className="font-medium text-white underline decoration-primary-400 underline-offset-4">
+              {isAuthenticated ? 'My routine' : 'Create a skin profile'}
+            </Link>
           </div>
-        ))}
-      </section>
+        </div>
 
-      {/* Features */}
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold text-gray-900 text-center">Everything you need</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-          {features.map((f) => (
-            <div key={f.title} className="card p-6 flex flex-col gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
-                {f.icon}
-              </div>
-              <h3 className="font-semibold text-gray-900">{f.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{f.desc}</p>
+        <div className="flex flex-col p-5 transition-colors duration-300 motion-reduce:transition-none sm:p-8" style={{ backgroundColor: item.color }}>
+          <div role="group" aria-label="Explore a routine step" className="flex flex-wrap gap-1 self-start rounded-xl bg-white/80 p-1">
+            {shelf.map((entry, index) => (
+              <button key={entry.step} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}
+                className={'rounded-lg px-3 py-2 text-sm font-medium sm:px-4 ' + (index === selected ? 'bg-primary-800 text-white' : 'text-gray-700 hover:bg-white')}>
+                {entry.step}
+              </button>
+            ))}
+          </div>
+          <Link to={productLink} aria-live="polite" className="group mt-3 flex flex-1 flex-col rounded-2xl focus-visible:outline-offset-4">
+            <div className="relative isolate grid h-72 place-items-center sm:h-80">
+              <div aria-hidden="true" className="absolute inset-x-[15%] bottom-5 top-9 -rotate-6 rounded-2xl border border-white/90 bg-white/55" />
+              <img key={item.image} src={'https://storage.skinsort.com/' + item.image} alt=""
+                className="relative h-[88%] max-w-[85%] object-contain mix-blend-multiply motion-safe:transition-transform motion-safe:group-hover:-rotate-3" />
             </div>
-          ))}
+            <div className="mt-2 flex items-center justify-between gap-4 border-t border-black/15 pt-4 text-primary-900">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest">{item.brand}</p>
+                <h2 className="mt-1 text-xl font-semibold">{item.name}</h2>
+              </div>
+              <ArrowUpRight className="h-6 w-6 shrink-0" />
+            </div>
+          </Link>
         </div>
       </section>
 
-      {/* CTA */}
-      {!isAuthenticated && (
-  <section className="bg-primary-900 rounded-2xl p-10 text-center text-white flex flex-col items-center gap-4">
-    <h2 className="text-2xl font-bold">
-      Ready to understand your skincare?
-    </h2>
-
-    <p className="text-primary-200 text-sm max-w-md">
-      Create a free account, set your skin type, and start analyzing products immediately.
-    </p>
-
-    <Link
-      to="/register"
-      className="bg-white text-primary-700 font-semibold px-6 py-2.5 rounded-lg hover:bg-primary-50 transition"
-    >
-      Create free account
-    </Link>
-  </section>
-)}
+      <nav aria-label="Skincare tools" className="grid gap-4 sm:grid-cols-2">
+        <Link to="/products" className="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 hover:border-primary-300">
+          <ShieldCheck className="h-7 w-7 shrink-0 text-primary-700" />
+          <div className="flex-1"><h2 className="font-semibold">Ingredient analysis</h2><p className="mt-1 text-sm text-gray-600">Open a product to read its full ingredient list.</p></div>
+          <ArrowRight size={18} />
+        </Link>
+        <Link to={isAuthenticated ? '/compatibility' : '/login'} className="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 hover:border-primary-300">
+          <GitCompare className="h-7 w-7 shrink-0 text-primary-700" />
+          <div className="flex-1"><h2 className="font-semibold">Compatibility checker</h2><p className="mt-1 text-sm text-gray-600">{isAuthenticated ? 'Compare products in your routine.' : 'Sign in to compare products in your routine.'}</p></div>
+          <ArrowRight size={18} />
+        </Link>
+      </nav>
     </div>
   )
 }

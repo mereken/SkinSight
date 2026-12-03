@@ -1,54 +1,80 @@
-﻿import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Search, Package } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
 import { useProducts } from '@/hooks/useProducts'
 import { Button, Empty, Spinner } from '@/components/ui'
 import { ProductPhoto } from '@/components/products/ProductPhoto'
 import type { ProductSummary } from '@/types'
 import { trackTelemetry } from '@/lib/telemetry'
 
-const CATEGORIES = ['All', 'MOISTURIZER', 'SERUM', 'CLEANSER', 'EXFOLIANT', 'SUNSCREEN', 'TONER']
-
-function getRiskLabel(product: ProductSummary) {
-  const name = `${product.name} ${product.brand ?? ''}`.toLowerCase()
-  if (name.includes('retinol') || name.includes('salicylic') || name.includes('glycolic') || name.includes('lactic') || name.includes('vitamin c') || name.includes('niacinamide')) {
-    return { label: 'High interaction risk', tone: 'bg-red-100 text-red-700' }
-  }
-  if (name.includes('cleanser') || name.includes('moisturizer') || name.includes('toner')) {
-    return { label: 'Routine friendly', tone: 'bg-emerald-100 text-emerald-700' }
-  }
-  return { label: 'Check ingredients', tone: 'bg-amber-100 text-amber-700' }
-}
+const CATEGORIES = [
+  { label: 'All products', value: '' },
+  { label: 'Cleansers', value: 'CLEANSER' },
+  { label: 'Toners', value: 'TONER' },
+  { label: 'Serums', value: 'SERUM' },
+  { label: 'Moisturizers', value: 'MOISTURIZER' },
+]
 
 function getRoutineStep(category: string | null) {
   switch (category?.toUpperCase()) {
-    case 'CLEANSER': return '1-Cleanse'
-    case 'TONER': return '2-Tone'
-    case 'SERUM':
-    case 'EXFOLIANT': return '3-Treat'
-    case 'MOISTURIZER': return '4-Moisturize'
-    case 'SUNSCREEN': return '5-Protect'
-    default: return 'Step unassigned'
+    case 'CLEANSER': return 'Cleanse'
+    case 'TONER': return 'Tone'
+    case 'SERUM': return 'Treat'
+    case 'EXFOLIANT': return 'Exfoliate'
+    case 'MOISTURIZER': return 'Moisturize'
+    case 'SUNSCREEN': return 'Protect'
+    default: return null
   }
+}
+
+function ProductCard({ product }: { product: ProductSummary }) {
+  const { search } = useLocation()
+  const step = getRoutineStep(product.category)
+
+  return (
+    <Link
+      to={`/products/${product.id}`}
+      state={{ catalogSearch: search }}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg"
+    >
+      <div className="relative grid place-items-center overflow-hidden border-b border-gray-100 bg-white py-3">
+        <ProductPhoto product={product} className="product-photo-frame" />
+        {product.verifiedInci && (
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/80 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-emerald-800 shadow-sm">
+            <Check className="h-3 w-3" /> Official INCI
+          </span>
+        )}
+        <span className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-1 place-items-center rounded-full bg-white text-gray-800 opacity-0 shadow-md transition-all group-hover:translate-y-0 group-hover:opacity-100">
+          <ArrowRight className="h-4 w-4" />
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <p className="mb-1 min-h-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+          {product.brand || 'Skincare'}
+        </p>
+        <h2 className="mb-4 text-lg font-semibold leading-snug sm:text-xl text-gray-900 transition-colors group-hover:text-primary-700">
+          {product.name}
+        </h2>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+          <span>{product.ingredientCount ? `${product.ingredientCount} ingredients` : 'View ingredients'}</span>
+          {step && <span className="rounded-full bg-primary-50 px-2.5 py-1 font-medium text-gray-600">{step}</span>}
+        </div>
+      </div>
+    </Link>
+  )
 }
 
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('category') || ''
-  const page = parseInt(searchParams.get('page') || '0', 10)
+  const page = Math.max(0, parseInt(searchParams.get('page') || '0', 10) || 0)
   const search = searchParams.get('q') || ''
   const [localQ, setLocalQ] = useState(search)
 
-  useEffect(() => {
-    setLocalQ(search)
-  }, [search])
+  useEffect(() => setLocalQ(search), [search])
 
-  const { data, isLoading } = useProducts({
-    q: search || undefined,
-    category: category || undefined,
-    page,
-  })
-
+  const { data, isLoading } = useProducts({ q: search || undefined, category: category || undefined, page })
   const products = useMemo(() => data?.content ?? [], [data])
 
   const handleSearch = (e: React.FormEvent) => {
@@ -61,137 +87,106 @@ export function ProductsPage() {
       prev.set('page', '0')
       return prev
     })
-    window.setTimeout(() => {
-      trackTelemetry('search_completed', {
-        queryLength: nextQuery.length,
-        durationMs: Math.round(performance.now() - startedAt),
-      })
-    }, 50)
+    window.setTimeout(() => trackTelemetry('search_completed', {
+      queryLength: nextQuery.length,
+      durationMs: Math.round(performance.now() - startedAt),
+    }), 50)
   }
 
-  const handleCategoryClick = (val: string) => {
+  const handleCategoryClick = (value: string) => {
     setSearchParams((prev) => {
-      if (val) prev.set('category', val)
+      if (value) prev.set('category', value)
       else prev.delete('category')
       prev.set('page', '0')
       return prev
     })
   }
 
-  const handlePageChange = (newPage: number) => {
+  const handlePageChange = (nextPage: number) => {
     setSearchParams((prev) => {
-      prev.set('page', String(newPage))
+      prev.set('page', String(nextPage))
       return prev
     })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-
-        <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              value={localQ}
-              onChange={(e) => setLocalQ(e.target.value)}
-              placeholder="Search products..."
-              className="input pl-9"
-            />
-          </div>
-          <Button type="submit" variant="primary">Search</Button>
-        </form>
-      </div>
-
-      <div className="flex gap-2 flex-wrap">
-        {CATEGORIES.map((cat) => {
-          const val = cat === 'All' ? '' : cat
-          return (
-            <button
-              key={cat}
-              onClick={() => handleCategoryClick(val)}
-              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-                category === val
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-white border border-gray-200 text-gray-600 hover:border-primary-400'
-              }`}
-            >
-              {cat}
-            </button>
-          )
-        })}
-      </div>
-
-      {isLoading ? (
-        <div className="flex justify-center py-20"><Spinner className="w-8 h-8" /></div>
-      ) : !products.length ? (
-        <Empty message="No products found. Try a different search." />
-      ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {products.map((product) => {
-              const risk = getRiskLabel(product)
-              return (
-                <Link
-                  key={product.id}
-                  to={`/products/${product.id}`}
-                  className="card overflow-hidden hover:shadow-md hover:border-primary-100 transition-all group"
-                >
-                  <div className="h-32 bg-gradient-to-br from-primary-50 to-blue-50">
-                    <ProductPhoto product={product} className="h-full w-full object-cover" />
-                  </div>
-                  <div className="p-4 flex flex-col gap-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-semibold text-gray-900 group-hover:text-primary-700 truncate transition-colors">
-                          {product.name}
-                        </h3>
-                        {product.brand && <p className="text-sm text-gray-500">{product.brand}</p>}
-                      </div>
-                      {product.category && (
-                        <span className="self-start text-[10px] bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full font-medium">
-                          {product.category}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`text-[10px] font-semibold rounded-full px-2 py-1 ${risk.tone}`}>
-                        {risk.label}
-                      </span>
-                      <span className="text-[10px] text-gray-400">Routine check</span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-primary-100 bg-primary-50 px-2 py-1 text-[10px] font-semibold text-primary-700">
-                        {getRoutineStep(product.category)}
-                      </span>
-                      {product.verifiedInci && (
-                        <span className="rounded-full border border-emerald-100 bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
-                          Verified INCI
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-
-          {data && data.totalPages > 1 && (
-            <div className="flex justify-center items-center gap-3 mt-2">
-              <Button variant="outline" disabled={page === 0} onClick={() => handlePageChange(page - 1)}>
-                Previous
-              </Button>
-              <span className="text-sm text-gray-500">
-                Page {page + 1} of {data.totalPages}
-              </span>
-              <Button variant="outline" disabled={page >= data.totalPages - 1} onClick={() => handlePageChange(page + 1)}>
-                Next
-              </Button>
+    <div className="mx-auto flex w-full flex-col gap-8 pb-8">
+      <section className="rounded-2xl border border-primary-100 bg-gradient-to-br from-white to-primary-50 px-5 py-8 sm:px-9 sm:py-10 lg:px-12">
+        <div className="max-w-3xl text-left">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary-700">SkinSight product guide</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-950 sm:text-4xl">Find skincare that fits your routine</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
+            Explore cleansers, serums, moisturizers and more. Open a product to review its ingredients and check it against your skin profile.
+          </p>
+          <form onSubmit={handleSearch} className="mt-6 flex max-w-2xl gap-2 rounded-2xl border border-primary-200 bg-white p-1.5 shadow-sm focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-100">
+            <div className="relative min-w-0 flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                value={localQ}
+                onChange={(e) => setLocalQ(e.target.value)}
+                placeholder="Search by product or brand"
+                aria-label="Search products by name or brand"
+                className="h-11 w-full border-0 bg-transparent pl-10 pr-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0"
+              />
             </div>
-          )}
-        </>
-      )}
+            <Button type="submit" variant="primary" className="shrink-0 px-5">Search</Button>
+          </form>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Filter products by category">
+          <SlidersHorizontal className="mr-1 h-4 w-4 shrink-0 text-gray-400" />
+          {CATEGORIES.map((item) => (
+            <button
+              key={item.value || 'all'}
+              type="button"
+              onClick={() => handleCategoryClick(item.value)}
+              aria-pressed={category === item.value}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${category === item.value
+                ? 'bg-primary-800 text-white'
+                : 'border border-gray-200 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-900'}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-end justify-between gap-4 border-b border-gray-200 pb-3">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">{search ? `Results for “${search}”` : (CATEGORIES.find((item) => item.value === category)?.label ?? 'All products')}</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              {data ? `${data.totalElements.toLocaleString()} products in SkinSight` : 'Browse products and their ingredient lists'}
+            </p>
+          </div>
+          {data && data.totalPages > 1 && <span className="hidden text-sm text-gray-500 sm:inline">Page {page + 1} of {data.totalPages}</span>}
+        </div>
+
+        {isLoading ? (
+          <div className="flex justify-center py-20"><Spinner className="h-8 w-8" /></div>
+        ) : !products.length ? (
+          <Empty message="No products found. Try a different search." />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
+              {products.map((product) => <ProductCard key={product.id} product={product} />)}
+            </div>
+
+            {data && data.totalPages > 1 && (
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <Button variant="outline" disabled={page === 0} onClick={() => handlePageChange(page - 1)}>
+                  <ChevronLeft className="h-4 w-4" /> Previous
+                </Button>
+                <span className="min-w-24 text-center text-sm text-gray-500">{page + 1} / {data.totalPages}</span>
+                <Button variant="outline" disabled={page >= data.totalPages - 1} onClick={() => handlePageChange(page + 1)}>
+                  Next <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </div>
   )
 }

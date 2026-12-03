@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Plus, Sparkles, X } from 'lucide-react'
 import { userApi } from '@/api'
 import { Button, Card } from '@/components/ui'
 import type { SkinType } from '@/types'
@@ -17,6 +17,17 @@ const SKIN_TYPES: { value: SkinType; label: string; description: string }[] = [
 
 const GENDERS = ['Woman', 'Man', 'Non-binary', 'Another identity', 'Prefer not to say']
 const AGE_RANGES = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55 or older', 'Prefer not to say']
+const SKIN_CONDITIONS = ['acne-prone', 'rosacea', 'eczema', 'hyperpigmentation', 'dehydrated', 'aging']
+const COMMON_ALLERGENS = [
+  'FRAGRANCE',
+  'ALCOHOL DENAT.',
+  'PARABEN',
+  'SODIUM LAURYL SULFATE',
+  'PROPYLENE GLYCOL',
+  'BENZOYL PEROXIDE',
+  'SALICYLIC ACID',
+  'RETINOL',
+]
 
 const REFERRAL_OPTIONS = [
   'Social media',
@@ -31,6 +42,9 @@ export function OnboardingPage() {
   const [skinType, setSkinType] = useState<SkinType | null>(null)
   const [gender, setGender] = useState<string | null>(null)
   const [ageRange, setAgeRange] = useState<string | null>(null)
+  const [skinConditions, setSkinConditions] = useState<string[]>([])
+  const [allergens, setAllergens] = useState<string[]>([])
+  const [newAllergen, setNewAllergen] = useState('')
   const [referralSource, setReferralSource] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -46,6 +60,8 @@ export function OnboardingPage() {
         skinType,
         gender: gender ?? undefined,
         ageRange: ageRange ?? undefined,
+        skinConditions,
+        allergens,
         referralSource: referralSource ?? undefined,
       })
       localStorage.setItem('skinsight.profile', JSON.stringify(response.data.data))
@@ -65,8 +81,21 @@ export function OnboardingPage() {
       : 'border-gray-200 bg-white hover:border-primary-300'
   )
 
+  const toggleCondition = (condition: string) => {
+    setSkinConditions((current) => current.includes(condition)
+      ? current.filter((item) => item !== condition)
+      : [...current, condition])
+  }
+
+  const addAllergen = (rawValue: string) => {
+    const value = rawValue.trim().toUpperCase()
+    if (value.length < 3 || allergens.some((item) => item.toUpperCase() === value)) return
+    setAllergens((current) => [...current, value])
+    setNewAllergen('')
+  }
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-100 via-[#f7faff] to-white p-4">
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-100 via-canvas to-white p-4">
       <div className="w-full max-w-2xl">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary-100 text-primary-700">
@@ -77,15 +106,15 @@ export function OnboardingPage() {
         </div>
 
         <Card className="p-6 sm:p-8">
-          <div className="mb-6" aria-label={`Step ${step + 1} of 3`}>
+          <div className="mb-6" aria-label={`Step ${step + 1} of 4`}>
             <div className="mb-2 flex justify-between text-xs font-medium text-gray-500">
-              <span>Step {step + 1} of 3</span>
-              <span>{step === 0 ? 'Skin type' : step === 1 ? 'About you' : 'How you found us'}</span>
+              <span>Step {step + 1} of 4</span>
+              <span>{['Skin type', 'About you', 'Skin profile', 'How you found us'][step]}</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-primary-100">
               <div
                 className="h-full rounded-full bg-primary-600 transition-all"
-                style={{ width: `${((step + 1) / 3) * 100}%` }}
+                style={{ width: `${((step + 1) / 4) * 100}%` }}
               />
             </div>
           </div>
@@ -165,6 +194,91 @@ export function OnboardingPage() {
           )}
 
           {step === 2 && (
+            <section className="space-y-7">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Skin conditions</h2>
+                <p className="mb-4 mt-1 text-sm text-gray-500">Select any that apply. You can skip this.</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {SKIN_CONDITIONS.map((condition) => {
+                    const selected = skinConditions.includes(condition)
+                    return (
+                      <button
+                        key={condition}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleCondition(condition)}
+                        className={clsx(
+                          'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+                          selected
+                            ? 'border-primary-600 bg-primary-600 text-white'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-primary-300'
+                        )}
+                      >
+                        {condition}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Personal allergens</h2>
+                <p className="mb-4 mt-1 text-sm text-gray-500">
+                  Ingredients you know you react to. Matching products will be flagged as AVOID. This is optional.
+                </p>
+                {allergens.length > 0 && (
+                  <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {allergens.map((allergen) => (
+                      <div key={allergen} className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                        <span>{allergen}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${allergen}`}
+                          onClick={() => setAllergens((current) => current.filter((item) => item !== allergen))}
+                          className="rounded p-1 hover:bg-red-100"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <input
+                    value={newAllergen}
+                    onChange={(event) => setNewAllergen(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        addAllergen(newAllergen)
+                      }
+                    }}
+                    placeholder="e.g. FRAGRANCE, PARABEN, vitamin C"
+                    aria-label="Add a personal allergen"
+                    className="input min-w-0 flex-1"
+                  />
+                  <Button type="button" variant="outline" onClick={() => addAllergen(newAllergen)} disabled={newAllergen.trim().length < 3} className="gap-1">
+                    <Plus className="h-4 w-4" /> Add
+                  </Button>
+                </div>
+                <p className="mb-2 mt-5 text-sm font-medium text-gray-700">Common triggers (click to add)</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {COMMON_ALLERGENS.filter((item) => !allergens.includes(item)).map((allergen) => (
+                    <button
+                      key={allergen}
+                      type="button"
+                      onClick={() => addAllergen(allergen)}
+                      className="rounded-lg border border-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-600 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+                    >
+                      + {allergen}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {step === 3 && (
             <section>
               <h2 className="text-lg font-semibold text-gray-900">Where did you hear about SkinSight?</h2>
               <p className="mb-4 mt-1 text-sm text-gray-500">This helps us learn how people discover us. This question is optional.</p>
@@ -192,7 +306,7 @@ export function OnboardingPage() {
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
             ) : <span />}
-            {step < 2 ? (
+            {step < 3 ? (
               <Button
                 onClick={() => setStep(step + 1)}
                 disabled={step === 0 && !skinType}

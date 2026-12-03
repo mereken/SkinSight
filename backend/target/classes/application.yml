@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/skinsight?stringtype=unspecified
-    username: postgres
-    password: 3959
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/skinsight?stringtype=unspecified}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:3959}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -18,10 +18,10 @@ spring:
     baseline-on-migrate: true
 
 server:
-  port: 8081
+  port: ${PORT:8081}
 
 jwt:
-  secret: your-256-bit-secret-key-change-this-in-production-please
+  secret: ${JWT_SECRET:your-256-bit-secret-key-change-this-in-production-please}
   access-token-expiration: 900000
   refresh-token-expiration: 604800000
 

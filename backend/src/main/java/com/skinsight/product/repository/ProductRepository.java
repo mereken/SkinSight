@@ -63,7 +63,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("""
         SELECT DISTINCT p FROM Product p
-        WHERE (:search = '' OR LOWER(p.name) LIKE :search OR LOWER(p.brand) LIKE :search)
+        WHERE p.catalogVisible = true
+        AND (:search = '' OR LOWER(p.name) LIKE :search OR LOWER(p.brand) LIKE :search)
         AND   (:category = '' OR LOWER(p.category) = :category)
     """)
     Page<Product> searchProducts(
@@ -71,4 +72,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             @Param("category") String category,
             Pageable pageable
     );
+
+    @Query("""
+        SELECT DISTINCT p FROM Product p JOIN FETCH p.productIngredients pi JOIN FETCH pi.ingredient
+        WHERE p.catalogVisible = true AND p.verifiedInci = true ORDER BY p.id
+        """)
+    java.util.List<Product> chatCatalog();
 }

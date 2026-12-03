@@ -31,6 +31,7 @@ public class Ingredient {
     private List<String> functions = new ArrayList<>();
 
     @OneToMany(mappedBy = "ingredient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 128)
     @Builder.Default
     private List<IngredientFlag> flags = new ArrayList<>();
 }

@@ -104,7 +104,7 @@ public class ProductService {
         s.setImageUrl(p.getImageUrl());
         int ingredientCount = p.getProductIngredients().size();
         s.setIngredientCount(ingredientCount);
-        s.setVerifiedInci(ingredientCount >= 3);
+        s.setVerifiedInci(p.isVerifiedInci());
         return s;
     }
 
@@ -116,6 +116,8 @@ public class ProductService {
         d.setCategory(p.getCategory());
         d.setDescription(p.getDescription());
         d.setImageUrl(p.getImageUrl());
+        d.setVerifiedInci(p.isVerifiedInci());
+        d.setInciSourceUrl(p.getInciSourceUrl());
         d.setIngredients(p.getProductIngredients().stream().map(pi -> {
             ProductDetail.IngredientItem item = new ProductDetail.IngredientItem();
             item.setId(pi.getIngredient().getId());

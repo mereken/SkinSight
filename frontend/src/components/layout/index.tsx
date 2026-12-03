@@ -1,12 +1,13 @@
-import { Outlet, Navigate } from 'react-router-dom'
+import { Outlet, Navigate, useMatch } from 'react-router-dom'
 import { Navbar } from './Navbar'
 import { useAuthStore } from '@/store/authStore'
 
 export function MainLayout() {
+  const isCatalog = useMatch('/products')
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+      <main className={`flex-1 mx-auto w-full px-4 py-6 ${isCatalog ? 'max-w-screen-2xl' : 'max-w-6xl'}`}>
         <Outlet />
       </main>
       <footer className="border-t border-primary-100/70 bg-white/50 py-4 text-center text-xs text-gray-500">
@@ -23,7 +24,7 @@ export function ProtectedRoute() {
 
 export function AuthLayout() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-100 via-[#f7faff] to-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-100 via-canvas to-white flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
           <h1 className="text-2xl font-bold text-primary-700">SkinSight</h1>

@@ -28,6 +28,15 @@ public class Product {
     @Column(name = "image_url")
     private String imageUrl;
 
+    @Column(name = "catalog_visible", nullable = false)
+    private boolean catalogVisible;
+
+    @Column(name = "verified_inci", nullable = false)
+    private boolean verifiedInci;
+
+    @Column(name = "inci_source_url")
+    private String inciSourceUrl;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("position ASC")
     @Builder.Default

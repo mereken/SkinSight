@@ -7,12 +7,12 @@ import { Button, Card, Spinner } from '@/components/ui'
 import type { SkinType } from '@/types'
 import { clsx } from 'clsx'
 
-const SKIN_TYPES: { value: SkinType; label: string; desc: string; color: string }[] = [
-  { value: 'NORMAL',      label: 'Normal',      desc: 'Balanced, not too oily or dry',  color: 'bg-skin-normal border-green-200' },
-  { value: 'OILY',        label: 'Oily',        desc: 'Shiny, enlarged pores',           color: 'bg-skin-oily border-yellow-200' },
-  { value: 'DRY',         label: 'Dry',         desc: 'Tight, flaky, rough texture',     color: 'bg-skin-dry border-blue-200' },
-  { value: 'COMBINATION', label: 'Combination', desc: 'Oily T-zone, dry cheeks',         color: 'bg-skin-combination border-lime-200' },
-  { value: 'SENSITIVE',   label: 'Sensitive',   desc: 'Easily irritated, prone to redness', color: 'bg-skin-sensitive border-red-200' },
+const SKIN_TYPES: { value: SkinType; label: string; desc: string }[] = [
+  { value: 'NORMAL',      label: 'Normal',      desc: 'Balanced, not too oily or dry' },
+  { value: 'OILY',        label: 'Oily',        desc: 'Shiny, enlarged pores' },
+  { value: 'DRY',         label: 'Dry',         desc: 'Tight, flaky, rough texture' },
+  { value: 'COMBINATION', label: 'Combination', desc: 'Oily T-zone, dry cheeks' },
+  { value: 'SENSITIVE',   label: 'Sensitive',   desc: 'Easily irritated, prone to redness' },
 ]
 
 const CONDITIONS = ['acne-prone', 'rosacea', 'eczema', 'hyperpigmentation', 'dehydrated', 'aging']
@@ -120,21 +120,18 @@ const typedHint = newAllergen.trim()
   if (isLoading) return <div className="flex justify-center py-20"><Spinner className="w-8 h-8" /></div>
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
-          <User className="w-5 h-5 text-primary-600" />
+    <div className="grid gap-5 pb-8 lg:grid-cols-2">
+      <header className="personal-cover lg:col-span-2">
+        <div className="min-w-0">
+          <h1 className="personal-title">Your <em>profile.</em></h1>
+          <p className="mt-3 break-words text-sm text-slate-300">{profile?.email}</p>
         </div>
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">Your profile</h1>
-          <p className="text-sm text-gray-500">{profile?.email}</p>
-        </div>
-      </div>
-
+        <User aria-hidden="true" className="h-12 w-12 shrink-0 rounded-2xl bg-white/10 p-3 text-primary-200 sm:h-16 sm:w-16 sm:p-4" />
+      </header>
       <Card>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-gray-900">About you</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-primary-900">About you</h2>
             <p className="mt-1 text-sm text-gray-500">Optional details from your sign-up.</p>
           </div>
           {!editingAbout && (
@@ -217,16 +214,17 @@ const typedHint = newAllergen.trim()
 
       {/* Skin type */}
       <Card>
-        <h2 className="font-semibold text-gray-900 mb-4">Skin type</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-primary-900 mb-4">Skin type</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {SKIN_TYPES.map((st) => (
             <button
               key={st.value}
+              aria-pressed={skinType === st.value}
               onClick={() => setSkinType(st.value)}
               className={clsx(
                 'p-3 rounded-xl border-2 text-left transition-all',
-                st.color,
-                skinType === st.value ? 'border-primary-500 ring-2 ring-primary-200' : 'hover:border-gray-300'
+
+                skinType === st.value ? 'border-primary-600 bg-primary-50' : 'border-gray-200 bg-white hover:border-primary-300'
               )}
             >
               <p className="font-medium text-sm text-gray-900">{st.label}</p>
@@ -238,11 +236,12 @@ const typedHint = newAllergen.trim()
 
       {/* Skin conditions */}
       <Card>
-        <h2 className="font-semibold text-gray-900 mb-4">Skin conditions</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-primary-900 mb-4">Skin conditions</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {CONDITIONS.map((c) => (
             <button
               key={c}
+              aria-pressed={conditions.includes(c)}
               onClick={() => toggleCondition(c)}
               className={clsx(
                 'px-3 py-1.5 rounded-full text-sm font-medium border transition-all',
@@ -260,7 +259,7 @@ const typedHint = newAllergen.trim()
       {/* Allergens */}
 {/* Allergens */}
 <Card>
-  <h2 className="font-semibold text-gray-900 mb-1">Personal allergens</h2>
+  <h2 className="text-xl font-semibold tracking-tight text-primary-900 mb-1">Personal allergens</h2>
   <p className="text-xs text-gray-500 mb-4">
     Ingredients you know you react to. Any product containing a match will be flagged as AVOID.
     You can type a full or partial name (e.g. PARABEN, FRAGRANCE, vitamin C).
@@ -273,7 +272,7 @@ const typedHint = newAllergen.trim()
         className="flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-xs font-medium"
       >
         {a}
-        <button onClick={() => setAllergens((prev) => prev.filter((x) => x !== a))}>
+        <button aria-label={`Remove ${a}`} onClick={() => setAllergens((prev) => prev.filter((x) => x !== a))}>
           <X className="w-3 h-3 hover:text-red-900" />
         </button>
       </span>
@@ -285,7 +284,8 @@ const typedHint = newAllergen.trim()
       onChange={(e) => setNewAllergen(e.target.value)}
       onKeyDown={(e) => e.key === 'Enter' && addAllergen()}
       placeholder="e.g. FRAGRANCE, PARABEN, vitamin C"
-      className="input text-sm flex-1"
+      aria-label="Add a personal allergen"
+      className="input min-w-0 flex-1 text-sm"
     />
     <Button variant="outline" onClick={addAllergen} className="gap-1 shrink-0">
       <Plus className="w-4 h-4" /> Add
@@ -315,7 +315,7 @@ const typedHint = newAllergen.trim()
 </Card>
 
       {/* Save */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 lg:col-span-2">
         <Button onClick={save} loading={saving} className="gap-2">
           <Save className="w-4 h-4" /> Save profile
         </Button>
