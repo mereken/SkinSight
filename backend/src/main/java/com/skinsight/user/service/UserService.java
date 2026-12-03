@@ -34,6 +34,9 @@ public class UserService {
         response.setSkinType(profile.getSkinType());
         response.setSkinConditions(profile.getSkinConditions());
         response.setAllergens(profile.getAllergens());
+        response.setGender(profile.getGender());
+        response.setAgeRange(profile.getAgeRange());
+        response.setReferralSource(profile.getReferralSource());
         return response;
     }
 
@@ -48,6 +51,9 @@ public class UserService {
         if (request.getSkinType() != null) profile.setSkinType(request.getSkinType());
         if (request.getSkinConditions() != null) profile.setSkinConditions(request.getSkinConditions());
         if (request.getAllergens() != null) profile.setAllergens(request.getAllergens());
+        if (request.getGender() != null) profile.setGender(request.getGender());
+        if (request.getAgeRange() != null) profile.setAgeRange(request.getAgeRange());
+        if (request.getReferralSource() != null) profile.setReferralSource(request.getReferralSource());
 
         userProfileRepository.save(profile);
         return getProfile(userId);

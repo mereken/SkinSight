@@ -14,7 +14,7 @@ export function useAuth() {
     onSuccess: ({ data }) => {
       setTokens(data.data.accessToken, data.data.refreshToken)
       setUser(data.data.user)
-      navigate('/dashboard')
+      navigate('/onboarding')
     },
   })
 

@@ -24,6 +24,15 @@ public class UserProfile {
     @Column(name = "skin_type")
     private SkinType skinType;
 
+    @Column(name = "gender", length = 50)
+    private String gender;
+
+    @Column(name = "age_range", length = 20)
+    private String ageRange;
+
+    @Column(name = "referral_source", length = 100)
+    private String referralSource;
+
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "skin_conditions", columnDefinition = "text[]")
     @Builder.Default

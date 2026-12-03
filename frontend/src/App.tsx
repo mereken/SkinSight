@@ -9,6 +9,7 @@ import { ProductDetailPage } from '@/pages/products/ProductDetailPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { CompatibilityPage } from '@/pages/compatibility/CompatibilityPage'
 import { HistoryPage } from '@/pages/dashboard/HistoryPage'
+import { OnboardingPage } from '@/pages/auth/OnboardingPage'
 
 export default function App() {
   return (
@@ -16,6 +17,10 @@ export default function App() {
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      <Route path="/onboarding" element={<ProtectedRoute />}>
+        <Route index element={<OnboardingPage />} />
       </Route>
 
       <Route element={<MainLayout />}>

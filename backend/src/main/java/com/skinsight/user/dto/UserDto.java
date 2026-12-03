@@ -12,6 +12,9 @@ public class UserDto {
         private SkinType skinType;
         private List<String> skinConditions;
         private List<String> allergens;
+        private String gender;
+        private String ageRange;
+        private String referralSource;
     }
 
     @Data
@@ -21,5 +24,8 @@ public class UserDto {
         private SkinType skinType;
         private List<String> skinConditions;
         private List<String> allergens;
+        private String gender;
+        private String ageRange;
+        private String referralSource;
     }
 }

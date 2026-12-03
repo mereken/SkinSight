@@ -14,6 +14,9 @@ export interface UserProfile {
   skinType: SkinType | null
   skinConditions: string[]
   allergens: string[]
+  gender: string | null
+  ageRange: string | null
+  referralSource: string | null
 }
 
 // ── Ingredients ───────────────────────────────────────────────────────────────
